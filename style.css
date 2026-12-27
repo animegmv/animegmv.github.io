@@ -1,22 +1,41 @@
 :root {
+  --max-width: 1250px;
+
+  --accent: #673b99;
+  --accent-dark: #311b4a;
   --text: #fff;
   --input: #222;
   --input-border: #444;
   --background: #000;
 }
+* { box-sizing: border-box }
 body {
   font-family: Arial;
   color: var(--text);
   width: 100vw;
-  max-width: 1250px;
   margin: 0px auto;
   background: var(--background);
 }
+nav {
+  display: flex;
+  align-items: center;
+  height: 60px;
+  padding-inline: calc(max(calc(100dvw - var(--max-width)), 0px) / 2);
+  background-color: var(--accent);
+}
+main {
+  margin-inline: calc(max(calc(100dvw - var(--max-width)), 0px) / 2);
+}
+h1 { margin: 0 }
 p {
   margin: 6px 0px;
   width: fit-content;
 }
-input, button, select {
+svg {
+  fill: currentColor;
+}
+input, button {
+  font: inherit;
   color: currentColor;
   margin: 2px;
   padding: 2px 4px;
@@ -36,12 +55,38 @@ button[disabled] {
   background: var(--background);
   cursor: not-allowed;
 }
+button:has(svg) {
+  display: flex;
+}
 select {
-  padding: 1px;
+  font: inherit;
+  color: currentColor;
+  height: 30px;
+  padding: 4px;
+  border: none;
+  border-radius: 15px;
+  background-color: var(--accent-dark);
 }
 option[disabled] {
   text-align: center;
 }
+
+.search {
+  display: flex;
+  align-items: center;
+  height: 30px;
+  padding: 0 4px;
+  margin-right: 10px;
+  border-radius: 15px;
+  background-color: var(--accent-dark);
+}
+.search :is(input, button) {
+  height: 30px;
+  margin: 0px;
+  border: none;
+  background: none;
+}
+
 .clicky {
   cursor: pointer;
   border-radius: 0.25rem;
@@ -142,12 +187,4 @@ iframe {
   display: flex;
   align-items: center;
   justify-content: center;
-  position: absolute;
-  top: 0px;
-  left: 0px;
-  right: 0px;
-  bottom: 0px;
-  width: 100vw;
-  height: 100vh;
-  background: var(--background);
 }

@@ -2,16 +2,45 @@
 <html lang="en">
   <head>
     <title>AnimeGMV</title>
-    <link rel="icon" href="https://animegmv.github.io/favicon.ico" type="image/x-icon">
+    <link rel="icon" href="/favicon.ico" type="image/x-icon">
 
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="/style.css">
   </head>
   <body>
-    <div id="con"><p>Connecting</p></div>
-    <div id="top"></div>
+    <nav>
+      <h1>AnimeGMV</h1>
+      <div style="flex:1" id="con">Connecting...</div>
+      <div class="search">
+        <input type="search" id="buswa" placeholder="Search">
+        <button id="buswa-btn" aria-label="Search"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" height="24px" width="24px"><path d="M19.83,21.65L13.48,15.3q-0.75,0.58-1.84,0.91T9.43,16.55q-2.98,0-5.04-2.06Q2.33,12.43 2.33,9.45q0-2.98 2.06-5.04T9.43,2.35t5.04,2.06q2.06,2.06 2.06,5.04q0,1.13-0.31,2.15T15.3,13.43l6.38,6.38l-1.85,1.85ZM9.43,13.9q1.88,0 3.16-1.29t1.29-3.16T12.59,6.29T9.43,5T6.26,6.29Q4.98,7.57 4.98,9.45t1.29,3.16T9.43,13.9Z"></path></svg></button>
+      </div>
+      <select id="provider">
+        <option disabled>————— Anime —————</option>
+        <option value="3">anikototv.to</option>
+        <option value="4">aniwaves.ru</option>
+        <option value="0">reanime.to</option>
+        <option value="6">animeonline.ninja</option>
+        <option disabled>————— Movies —————</option>
+        <option value="5">123moviesgot.pages.dev</option>
+        <option disabled>—————— WIP ——————</option>
+        <option value="1">animeflv.one</option>
+        <option value="2">animeflv.ar</option>
+        <option value="7">jkanime.net</option>
+        <option value="8">miruro.to</option>
+        <option value="9">miruro.bz</option>
+        <option value="10">miruro.ru</option>
+        <option value="11">miruro.tv</option>
+        <option value="12">animeav1.com</option>
+        <option value="13">hianimeb.de</option>
+        <!--hentaijk.com-->
+      </select>
+    </nav>
+    <main>
+      <div id="top"></div>
+      <div id="results"></div>
+    </main>
     <script src="/script.js"></script>
-    <div id="results"></div>
   </body>
 </html>

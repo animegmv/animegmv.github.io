@@ -11,6 +11,7 @@ const standardHeaders = {
   'sec-fetch-mode': 'cors',
   'sec-fetch-site': 'same-origin'
 };
+const con = document.getElementById('con');
 let fetchCache = {};
 function geturl(url) {
   return new Promise((resolve, reject) => {
@@ -642,41 +643,10 @@ function setTop() {
   top.innerHTML = (state.length>1?((si<1?'':'<button onclick="si--;setTop()">Back</button>')+(state.length-1===si?'':'<button onclick="si++;setTop()">Next</button>')):'');
   switch (state[si].page) {
     case 'search':
-      top.innerHTML += `<input type="search" id="buswa" onkeyup="if(event.key=='Enter'){state[state.length]={page:'search',q:this.value.trim(),n:1,provider:${state[si].provider}};si=state.length-1;setTop();}" value="${state[si].q}">
-<button onclick="state[state.length]={page:'search',q:document.getElementById('buswa').value,n:1,provider:${state[si].provider}};si=state.length-1;setTop();">Search</button>
-<span style="flex:1"></span>
-${proxy===proxyUrls.length?'<span>Extremly limited access</span>':(proxy!==0?'<span>Limited access</span>':'')}
-<select id="provider">
-  <option disabled>————— Anime —————</option>
-  <option value="3">anikototv.to</option>
-  <option value="4">aniwaves.ru</option>
-  <option value="0">reanime.to</option>
-  <option value="6">animeonline.ninja</option>
-  <option disabled>————— Movies —————</option>
-  <option value="5">123moviesgot.pages.dev</option>
-  <option disabled>—————— WIP ——————</option>
-  <option value="1">animeflv.one</option>
-  <option value="2">animeflv.ar</option>
-  <option value="7">jkanime.net</option>
-  <option value="8">miruro.to</option>
-  <option value="9">miruro.bz</option>
-  <option value="10">miruro.ru</option>
-  <option value="11">miruro.tv</option>
-  <option value="12">animeav1.com</option>
-  <option value="13">hianimeb.de</option>
-</select>`;// hentaijk.com
-      document.getElementById('provider').value = state[si].provider??defaultProvider;
-      document.getElementById('provider').onchange = (evt)=>{
-        state[state.length] = state[si];
-        si=state.length-1;
-        state[si].n = 1;
-        state[si].provider = Number(evt.target.value)??defaultProvider;
-        setTop();
-      };
       search();
       break;
     case 'ep':
-      top.innerHTML += `${state[si].t}`;
+      top.innerHTML += state[si].t;
       episodes();
       break;
     case 'vid':
@@ -689,10 +659,29 @@ ${proxy===proxyUrls.length?'<span>Extremly limited access</span>':(proxy!==0?'<s
   }
 }
 
+document.getElementById('buswa').onkeyup = (evt)=>{
+  if (event.key!=='Enter') return;
+  state[state.length] = { page: 'search', q: evt.target.value.trim(), n: 1, provider: state[si].provider };
+  si = state.length-1;
+  setTop();
+};
+document.getElementById('buswa-btn').onclick = ()=>{
+  let search = document.getElementById('buswa');
+  search.onkeyup({ key: 'Enter', target: search });
+};
+document.getElementById('provider').value = state[si].provider;
+document.getElementById('provider').onchange = (evt)=>{
+  if (state[si].page!=='search') return;
+  state[state.length] = state[si];
+  si = state.length-1;
+  state[si].n = 1;
+  state[si].provider = Number(evt.target.value);
+  setTop();
+};
+
 (async()=>{
-  let con = document.getElementById('con');
   for (let i=0; i<proxyUrls.length; i++) {
-    con.innerHTML = `<p>Connecting... (${proxy+1}/${proxyUrls.length})</p>`
+    con.innerText = `Connecting... (${proxy+1}/${proxyUrls.length})`
     try {
       let check = await fetch(`${proxyUrls[proxy]}https://api.fsh.plus/time`, { signal: AbortSignal.timeout(2000) });
       check = await check.json();
@@ -702,6 +691,6 @@ ${proxy===proxyUrls.length?'<span>Extremly limited access</span>':(proxy!==0?'<s
     }
     proxy++;
   }
-  con.remove();
+  con.innerText = proxy===proxyUrls.length?'Extremly limited access':(proxy!==0?'Limited access':'');
   setTop();
 })();
