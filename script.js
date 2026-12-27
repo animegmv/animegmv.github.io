@@ -12,6 +12,7 @@ const standardHeaders = {
   'sec-fetch-site': 'same-origin'
 };
 const con = document.getElementById('con');
+const searchInput = document.getElementById('buswa');
 const providerInput = document.getElementById('provider');
 let fetchCache = {};
 function geturl(url) {
@@ -643,7 +644,11 @@ function setTop() {
   let top = document.getElementById('top');
   top.innerHTML = (state.length>1?((si<1?'':'<button onclick="si--;setTop()">Back</button>')+(state.length-1===si?'':'<button onclick="si++;setTop()">Next</button>')):'');
   providerInput.querySelector('[selected]')?.removeAttribute?.('selected');
-  if (state[si].page!=='search') providerInput.querySelector(`option[value="${state[si].provider}"]`).setAttribute('selected', true);
+  searchInput.classList[state[si].page==='search'?'remove':'add']('closed');
+  if (state[si].page!=='search') {
+    searchInput.value = '';
+    providerInput.querySelector(`option[value="${state[si].provider}"]`).setAttribute('selected', true);
+  }
   switch (state[si].page) {
     case 'search':
       search();
@@ -662,16 +667,28 @@ function setTop() {
   }
 }
 
-document.getElementById('buswa').onkeyup = (evt)=>{
+searchInput.onkeyup = (evt)=>{
   if (evt.key!=='Enter') return;
-  state[state.length] = { page: 'search', q: evt.target.value.trim(), n: 1, provider: state[si].provider };
+  state[state.length] = { page: 'search', q: searchInput.value.trim(), n: 1, provider: state[si].provider };
   si = state.length-1;
+  searchInput.value = '';
   setTop();
 };
-document.getElementById('buswa-btn').onclick = ()=>{
-  let search = document.getElementById('buswa');
-  search.onkeyup({ key: 'Enter', target: search });
+searchInput.onblur = ()=>{
+  if (state[si].page==='search') return;
+  if (searchInput.value.length<1) searchInput.classList.add('closed');
 };
+document.querySelector('.search button').onclick = ()=>{
+  if (matchMedia('(max-width: 500px)').matches&&searchInput.classList.contains('closed')) {
+    searchInput.classList.remove('closed');
+    searchInput.focus();
+    return;
+  }
+  searchInput.onkeyup({ key: 'Enter' });
+};
+document.getElementById('provider-btn').onclick = ()=>{
+  providerInput.showPicker();
+}
 providerInput.value = state[si].provider;
 providerInput.onchange = (evt)=>{
   if (state[si].page!=='search') return;
