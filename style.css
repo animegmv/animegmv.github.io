@@ -69,9 +69,9 @@ select {
   border-radius: 15px;
   background-color: var(--accent-dark);
 }
-option[disabled] {
-  text-align: center;
-}
+option { background-color: var(--background) }
+option[selected] { background-color: var(--accent) }
+option[disabled] { text-align: center }
 
 .search {
   display: flex;

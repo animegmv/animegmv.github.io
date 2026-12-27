@@ -2,16 +2,17 @@ let proxy = 0;
 const proxyUrls = ['https://api.fsh.plus/file?url=', 'https://proxy.nkm1703.workers.dev?url=', 'https://proxy.uneti-it.workers.dev?url=', 'https://proxy.manhnguyenict.workers.dev?url=', 'https://proxy.cskh-zm.workers.dev?url=', 'https://proxy.manhict.workers.dev?url=', 'https://cors.luckydesigner.workers.dev?'];
 const defaultProvider = 3;
 const standardHeaders = {
-  'user-agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/157.0.0.0 Safari/537.36',
+  'user-agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36',
   accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,image/jxl,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7',
   'accept-language': 'en-US,en;q=0.9',
-  'sec-ch-ua': '"Not-A.Brand";v="99", "Google Chrome";v="157", "Chromium";v="157"',
+  'sec-ch-ua': '"Google Chrome";v="159", "Not/A)Brand";v="8", "Chromium";v="159"',
   'sec-ch-ua-mobile': '?0',
   'sec-ch-ua-platform': '"Windows"',
   'sec-fetch-mode': 'cors',
   'sec-fetch-site': 'same-origin'
 };
 const con = document.getElementById('con');
+const providerInput = document.getElementById('provider');
 let fetchCache = {};
 function geturl(url) {
   return new Promise((resolve, reject) => {
@@ -641,6 +642,8 @@ function setTop() {
   let prov = document.getElementById('provider')?.value??(state[si].provider??defaultProvider);
   let top = document.getElementById('top');
   top.innerHTML = (state.length>1?((si<1?'':'<button onclick="si--;setTop()">Back</button>')+(state.length-1===si?'':'<button onclick="si++;setTop()">Next</button>')):'');
+  providerInput.querySelector('[selected]')?.removeAttribute?.('selected');
+  if (state[si].page!=='search') providerInput.querySelector(`option[value="${state[si].provider}"]`).setAttribute('selected', true);
   switch (state[si].page) {
     case 'search':
       search();
@@ -660,7 +663,7 @@ function setTop() {
 }
 
 document.getElementById('buswa').onkeyup = (evt)=>{
-  if (event.key!=='Enter') return;
+  if (evt.key!=='Enter') return;
   state[state.length] = { page: 'search', q: evt.target.value.trim(), n: 1, provider: state[si].provider };
   si = state.length-1;
   setTop();
@@ -669,8 +672,8 @@ document.getElementById('buswa-btn').onclick = ()=>{
   let search = document.getElementById('buswa');
   search.onkeyup({ key: 'Enter', target: search });
 };
-document.getElementById('provider').value = state[si].provider;
-document.getElementById('provider').onchange = (evt)=>{
+providerInput.value = state[si].provider;
+providerInput.onchange = (evt)=>{
   if (state[si].page!=='search') return;
   state[state.length] = state[si];
   si = state.length-1;
