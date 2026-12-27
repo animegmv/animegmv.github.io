@@ -671,7 +671,6 @@ searchInput.onkeyup = (evt)=>{
   if (evt.key!=='Enter') return;
   state[state.length] = { page: 'search', q: searchInput.value.trim(), n: 1, provider: state[si].provider };
   si = state.length-1;
-  searchInput.value = '';
   setTop();
 };
 searchInput.onblur = ()=>{

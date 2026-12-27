@@ -98,6 +98,10 @@ option[disabled] { text-align: center }
   border: none;
   background: none;
 }
+.search input {
+  max-width: 500px;
+  transition: max-width .5s;
+}
 #provider-btn {
   display: none;
   align-items: center;
@@ -210,11 +214,12 @@ iframe {
 }
 
 @media (max-width: 500px) {
+  h1 span { display: none }
   .search {
     margin-right: 5px;
   }
   .search input.closed {
-    max-width: 0;
+    max-width: 0px;
     padding-inline: 0;
   }
   #provider-btn { display: flex }
