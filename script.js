@@ -51,7 +51,7 @@ function getadvancedurl(url, opts, parse=true) {
 function getImgUrl(url) {
   if (url.includes('.wp.com')) url = url.replace(/i[0-9].wp.com\//, '');
   if (url.includes('/wp-content/')) url = url.split('?')[0].replace(/-[0-9]+x[0-9]+\./, '.');
-  if (['animeflv.net','vww.animeflv.one','cdn.jkdesa.com','cdn.anipixcdn.co','image.tmdb.org','s4.anilist.co','cdn.animeav1.com','veranime.ninja','animeflv.ar','hianimeee.buzz'].includes(new URL(url).hostname)) return url;
+  if (['animeflv.net','vww.animeflv.one','cdn.jkdesa.com','cdn.anipixcdn.co','image.tmdb.org','s4.anilist.co','cdn.animeav1.com','veranime.ninja','animeflv.ar','hianimeee.buzz','aniwaves.pro'].includes(new URL(url).hostname)) return url;
   return proxy===proxyUrls.length?url:`${proxyUrls[proxy]}${proxy===0?encodeURIComponent(url):url}`;
 }
 function download(url, name, id) {
@@ -130,7 +130,7 @@ function search() {
         })
       break;
     case 3:
-      geturl(`https://anikototv.to/filter?keyword=${quer}&page=${page}`)
+      geturl(`https://anikototv.bz/filter?keyword=${quer}&page=${page}`)
         .then(res=>{
           const parser = new DOMParser();
           const doc = parser.parseFromString(res, 'text/html');
@@ -146,7 +146,20 @@ function search() {
         })
       break;
     case 4:
-      //aniwaves.pro
+      geturl(`https://aniwaves.pro/search?keyword=${quer}&page=${page}`)
+        .then(res=>{
+          const parser = new DOMParser();
+          const doc = parser.parseFromString(res, 'text/html');
+          let con = Array.from(doc.querySelector('#app-wrapper section > div:nth-child(3)').querySelectorAll('div.group'))
+            .map(m => {
+              return {
+                id: m.querySelector('a').href.split('watch/')[1].split('/')[0],
+                title: m.querySelector('a.font-medium').innerText.replaceAll("'","&#39;"),
+                img: getImgUrl('https://aniwaves.pro/'+m.querySelector('img').getAttribute('src'))
+              };
+            });
+          showSearch(con, con.length>23);
+        })
       break;
     case 5:
       geturl(`https://api.themoviedb.org/3/${quer===''?'movie/now_playing':'search/multi'}?api_key=abbf502ad7ef5458bf0b91e09d5043c0&include_adult=true${quer?'&query='+quer:''}&page=${page}`)
@@ -357,14 +370,14 @@ function episodes() {
         });
       break;
     case 3:
-      geturl(`https://anikototv.to/watch/${state[si].id}/ep-1`)
+      geturl(`https://anikototv.bz/watch/${state[si].id}/ep-1`)
         .then(res=>{
           let id = provider===3?res.match(/const\smangaId\s=\s([0-9]+);/)[1]:state[si].id.split('-').slice(-1)[0];
-          getadvancedurl(`https://anikototv.to/ajax/episode/list/${id}`, {
+          getadvancedurl(`https://anikototv.bz/ajax/episode/list/${id}`, {
             method: 'GET',
             headers: {
               ...standardHeaders,
-              referer: `https://anikototv.to/watch/${state[si].id}/ep-1`,
+              referer: `https://anikototv.bz/watch/${state[si].id}/ep-1`,
               'x-requested-with': 'XMLHttpRequest'
             }
           })
@@ -372,7 +385,7 @@ function episodes() {
               const parser = new DOMParser();
               let doc = parser.parseFromString(res2.result, 'text/html');
               showEpisodes({
-                finished: res.includes(`<a href="https://anikototv.to/status/finished-airing"> Finished Airing </a>`),
+                finished: res.includes(`<a href="https://anikototv.bz/status/finished-airing"> Finished Airing </a>`),
                 next: res.includes('<div class="alert next-episode">')?res.match(/ \(<span class="count-down" data-target="([0-9]+)"/)[1]*1000:'',
                 eps: Array.from(doc.querySelectorAll('li a')).map(e=>{return { id, n: e.getAttribute('data-num') }}).reverse()
               });
@@ -492,11 +505,11 @@ function updateVid(code, provider, extra='') {
       iframe.src = code;
       break;
     case 3:
-      getadvancedurl(`https://anikototv.to/ajax/server?get=${code}`, {
+      getadvancedurl(`https://anikototv.bz/ajax/server?get=${code}`, {
         method: 'GET',
         headers: {
           ...standardHeaders,
-          referer: `https://anikototv.to/watch/${state[si].id}/ep-1`,
+          referer: `https://anikototv.bz/watch/${state[si].id}/ep-1`,
           'x-requested-with': 'XMLHttpRequest'
         }
       })
@@ -556,11 +569,11 @@ function video() {
       break;
     case 3:
     case 4:
-      getadvancedurl(`https://anikototv.to/ajax/episode/list/${state[si].eid}`, {
+      getadvancedurl(`https://anikototv.bz/ajax/episode/list/${state[si].eid}`, {
         method: 'GET',
         headers: {
           ...standardHeaders,
-          referer: `https://anikototv.to/watch/${state[si].id}/ep-1`,
+          referer: `https://anikototv.bz/watch/${state[si].id}/ep-1`,
           'x-requested-with': 'XMLHttpRequest'
         }
       })
@@ -568,11 +581,11 @@ function video() {
           const parser = new DOMParser();
           let doc = parser.parseFromString(res.result, 'text/html');
           let dat = doc.querySelector('li a[data-num="'+state[si].e+'"]');
-          getadvancedurl(`https://anikototv.to/ajax/server/list?servers=${dat.getAttribute('data-ids')}`, {
+          getadvancedurl(`https://anikototv.bz/ajax/server/list?servers=${dat.getAttribute('data-ids')}`, {
             method: 'GET',
             headers: {
               ...standardHeaders,
-              referer: `https://anikototv.to/watch/${state[si].id}/ep-1`,
+              referer: `https://anikototv.bz/watch/${state[si].id}/ep-1`,
               'x-requested-with': 'XMLHttpRequest'
             }
           })
