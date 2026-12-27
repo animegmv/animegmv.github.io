@@ -24,7 +24,9 @@ nav {
   background-color: var(--accent);
 }
 main {
-  margin-inline: calc(max(calc(100dvw - var(--max-width)), 0px) / 2);
+  height: calc(100dvh - 60px);
+  padding-inline: calc(max(calc(100dvw - var(--max-width)), 0px) / 2);
+  overflow: auto;
 }
 h1 { margin: 0 }
 p {
