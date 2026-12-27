@@ -49,7 +49,9 @@ function getadvancedurl(url, opts, parse=true) {
   });
 }
 function getImgUrl(url) {
-  if (['animeflv.net','vww.animeflv.one','i1.wp.com','cdn.jkdesa.com','cdn.anipixcdn.co','image.tmdb.org','static.aniwaves.ru','s4.anilist.co','cdn.animeav1.com','i0.wp.com','i1.wp.com','i2.wp.com','i3.wp.com','ww4.animeonline.ninja','static.aniwaves.tv'].includes(new URL(url).hostname)) return url;
+  if (url.includes('.wp.com')) url = url.replace(/i[0-9].wp.com\//, '');
+  if (url.includes('/wp-content/')) url = url.split('?')[0].replace(/-[0-9]+x[0-9]+\./, '.');
+  if (['animeflv.net','vww.animeflv.one','cdn.jkdesa.com','cdn.anipixcdn.co','image.tmdb.org','static.aniwaves.ru','s4.anilist.co','cdn.animeav1.com','veranime.ninja','static.aniwaves.tv','animeflv.ar','hianimeee.buzz'].includes(new URL(url).hostname)) return url;
   return proxy===proxyUrls.length?url:`${proxyUrls[proxy]}${proxy===0?encodeURIComponent(url):url}`;
 }
 function download(url, name, id) {
@@ -161,17 +163,16 @@ function search() {
         })
       break;
     case 6:
-      fetch(`https://ww4.animeonline.ninja/page/${page}?s=${quer}`)
-        .then(res=>res.text())
+      geturl(`https://veranime.ninja/page/${page}?s=${quer}`)
         .then(res=>{
           const parser = new DOMParser();
           const doc = parser.parseFromString(res, 'text/html');
           let con = Array.from(doc.querySelector('div.search-page').querySelectorAll('div.result-item'))
             .map(m=>{
               return {
-                id: m.querySelector('.details a').href.split('/').slice(-2)[0],
+                id: m.querySelector('.details a').href.slice(0,-1).split('/').slice(-2).join('/'),
                 title: m.querySelector('.details a').innerText.replaceAll("'","&#39;"),
-                img: getImgUrl(m.querySelector('.thumbnail img').getAttribute('data-src').replace('-150x150','')+'?a')
+                img: getImgUrl(m.querySelector('.thumbnail img').src.replace('w92','original'))
               };
             });
           showSearch(con, con.length>29);
@@ -405,8 +406,15 @@ function episodes() {
         });
       break;
     case 6:
-      fetch(`https://ww4.animeonline.ninja/online/${state[si].id}/`)
-        .then(res=>res.text())
+      if (state[si].id.startsWith('pelicula/')) {
+        showEpisodes({
+          finished: true,
+          next: null,
+          eps: [{ id: state[si].id, n: 1 }]
+        });
+        return;
+      }
+      geturl(`https://veranime.ninja/${state[si].id}/`)
         .then(res=>{
           const parser = new DOMParser();
           let doc = parser.parseFromString(res, 'text/html');
@@ -467,7 +475,7 @@ function episodes() {
 }
 
 const dontLikeTheSandbox = 'SW,Netu,Stape'.split(',');
-const unsandboxed = ['vidtube.site','vidwish.live','vidsrcme.su','myvidplay.com','megaplay.buzz','vidup.to','vidsrc.su','vidnest.fun','vaplayer.ru','vidfast.vc','playmogo.com'];
+const unsandboxed = ['vidtube.site','vidwish.live','vidsrcme.su','myvidplay.com','megaplay.buzz','vidup.to','vidsrc.su','vidnest.fun','vaplayer.ru','vidfast.vc','playmogo.com','darkanimes.com'];
 function updateVid(code, provider, extra='') {
   let iframe = document.querySelector('iframe');
   if (extra) iframe[dontLikeTheSandbox.includes(extra)?'removeAttribute':'setAttribute']('sandbox', 'allow-downloads allow-modals allow-orientation-lock allow-presentation allow-scripts allow-same-origin');
@@ -605,11 +613,13 @@ function video() {
         });
       break;
     case 6:
-      fetch(`https://ww4.animeonline.ninja/episodio/${state[si].eid}/`)
-        .then(res=>res.text())
+      geturl(`https://veranime.ninja/${state[si].eid.startsWith('pelicula/')?state[si].eid:`ver/${state[si].eid}`}/`)
         .then(res=>{
-          fetch(`https://ww4.animeonline.ninja/wp-json/dooplayer/v1/post/${res.match(/postid-([0-9]+?) /)[1]}?type=tv&source=1`)
-            .then(src=>src.json())
+          getadvancedurl(`https://veranime.ninja/wp-admin/admin-ajax.php`, {
+            method: 'POST',
+            headers: { 'content-type': 'application/x-www-form-urlencoded; charset=UTF-8' },
+            body: `action=doo_player_ajax&post=${res.match(/postid-([0-9]+?) /)[1]}&nume=1&type=${state[si].eid.startsWith('pelicula/')?'movie':'tv'}`
+          }, true)
             .then(src=>{
               let videos = [{ title: 'Server', ads: true, code: src.embed_url }];
               showVideo(videos, provider);
