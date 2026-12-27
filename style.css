@@ -31,7 +31,10 @@ main {
   padding-inline: calc(max(calc(100dvw - var(--max-width)), 0px) / 2);
   overflow: auto;
 }
-h1 { margin: 0 }
+h1 {
+  font-size: 26px;
+  margin: 0;
+}
 p {
   margin: 6px 0px;
   width: fit-content;
@@ -91,7 +94,7 @@ option[disabled] { text-align: center }
 }
 .search :is(input, button) {
   height: 30px;
-  margin: 0px;
+  margin: 0;
   border: none;
   background: none;
 }
@@ -109,7 +112,7 @@ option[disabled] { text-align: center }
   align-items: center;
 }
 #top input {
-  margin: 0px;
+  margin: 0;
 }
 div:has(>iframe) {
   display: flex;
@@ -153,9 +156,9 @@ iframe {
 }
 .wrap div .shadow {
   position: absolute;
-  right: 0px;
+  right: 0;
   bottom: 1em;
-  left: 0px;
+  left: 0;
   height: 30%;
   background: linear-gradient(0deg, var(--input) 25%, transparent);
 }
@@ -203,7 +206,7 @@ iframe {
     flex-direction: column;
   }
   .search {
-    margin-right: 0px;
-    margin-bottom: 10px;
+    margin-right: 0;
+    margin-bottom: 5px;
   }
 }
